@@ -24,6 +24,7 @@ from fastapi import APIRouter, HTTPException, Query, WebSocket, WebSocketDisconn
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 from loguru import logger
+import httpx
 
 # Database
 try:
@@ -39,6 +40,24 @@ try:
     REDIS_AVAILABLE = True
 except ImportError:
     REDIS_AVAILABLE = False
+
+# VPS Photo Service
+try:
+    from . import vps_photo_service
+    VPS_AVAILABLE = True
+    logger.info("VPS photo service loaded")
+except ImportError as e:
+    VPS_AVAILABLE = False
+    logger.warning(f"VPS photo service not available: {e}")
+
+# VLM Evaluation Service
+try:
+    from . import vlm_service
+    VLM_AVAILABLE = True
+    logger.info("VLM evaluation service loaded")
+except ImportError as e:
+    VLM_AVAILABLE = False
+    logger.warning(f"VLM service not available: {e}")
 
 
 router = APIRouter(prefix="/dr-dashboard", tags=["DR Dashboard"])
@@ -455,6 +474,7 @@ def get_photos_for_dr(dr_number: str, project: str = None) -> List[Dict]:
     Photos can be in two locations:
     1. data/dr_photos/{dr_number}/ (local dev - naming: {DR}_{ph_code}_{id}.jpg)
     2. data/dr_photos/{project}/{dr_number}/ (VPS - naming: stepN_description_timestamp.jpg)
+    3. Remote VPS via SSH (fallback)
     """
     photos = []
     dr_photo_dir = None
@@ -473,10 +493,7 @@ def get_photos_for_dr(dr_number: str, project: str = None) -> List[Dict]:
                         project = project_dir.name
                     break
 
-    if not dr_photo_dir or not dr_photo_dir.exists():
-        return photos
-
-    if dr_photo_dir.exists():
+    if dr_photo_dir and dr_photo_dir.exists():
         for photo_file in dr_photo_dir.glob("*.jpg"):
             filename = photo_file.name
             step_number = 0
@@ -525,7 +542,7 @@ def get_photos_for_dr(dr_number: str, project: str = None) -> List[Dict]:
 
             photos.append({
                 "filename": filename,
-                "path": str(photo_file),
+                "path": f"/api/v1/dr-dashboard/photos/{dr_number}/{filename}",
                 "step_number": step_number,
                 "sub_step": sub_step,
                 "photo_code": photo_code,
@@ -539,66 +556,105 @@ def get_photos_for_dr(dr_number: str, project: str = None) -> List[Dict]:
     return photos
 
 
+async def get_photos_for_dr_async(dr_number: str, project: str = None) -> List[Dict]:
+    """Async version that includes VPS fallback."""
+    # First try local
+    photos = get_photos_for_dr(dr_number, project)
+    
+    # If no local photos, try VPS
+    if not photos and VPS_AVAILABLE:
+        try:
+            vps_photos = await vps_photo_service.list_vps_photos(dr_number)
+            if vps_photos:
+                return vps_photos
+        except Exception as e:
+            logger.warning(f"VPS photo list failed for {dr_number}: {e}")
+    
+    return photos
+
+
 # ============================================================================
 # API ENDPOINTS
 # ============================================================================
+
 
 @router.get("/available-drs")
 async def list_available_drs():
     """List all DRs that have photos available.
 
     Scans the dr_photos directory for DR folders.
-    Supports two structures:
+    Also queries VPS for remote photos.
+    Supports structures:
     1. data/dr_photos/{DR#}/ (local dev)
-    2. data/dr_photos/{project}/{DR#}/ (VPS)
+    2. data/dr_photos/{project}/{DR#}/ (VPS mount)
+    3. VPS remote via SSH
     """
     drs = []
+    seen_drs = set()
 
-    if not DR_PHOTOS_DIR.exists():
-        return drs
+    if DR_PHOTOS_DIR.exists():
+        # Check direct DR folders (local dev structure)
+        for dr_dir in DR_PHOTOS_DIR.iterdir():
+            if dr_dir.is_dir() and dr_dir.name.startswith("DR"):
+                # Count photos
+                photos = list(dr_dir.glob("*.jpg"))
 
-    # Check direct DR folders (local dev structure)
-    for dr_dir in DR_PHOTOS_DIR.iterdir():
-        if dr_dir.is_dir() and dr_dir.name.startswith("DR"):
-            # Count photos
-            photos = list(dr_dir.glob("*.jpg"))
+                # Get modification times
+                if photos:
+                    latest_photo = max(photos, key=lambda p: p.stat().st_mtime)
+                    last_activity = datetime.fromtimestamp(latest_photo.stat().st_mtime)
+                else:
+                    last_activity = datetime.fromtimestamp(dr_dir.stat().st_mtime)
 
-            # Get modification times
-            if photos:
-                latest_photo = max(photos, key=lambda p: p.stat().st_mtime)
-                last_activity = datetime.fromtimestamp(latest_photo.stat().st_mtime)
-            else:
-                last_activity = datetime.fromtimestamp(dr_dir.stat().st_mtime)
+                drs.append({
+                    "dr_number": dr_dir.name,
+                    "project": "Lawley",  # Default for direct structure
+                    "photo_count": len(photos),
+                    "last_activity": last_activity.isoformat(),
+                    "source": "local",
+                })
+                seen_drs.add(dr_dir.name)
 
-            drs.append({
-                "dr_number": dr_dir.name,
-                "project": "Lawley",  # Default for direct structure
-                "photo_count": len(photos),
-                "last_activity": last_activity.isoformat(),
-            })
+        # Also check project subdirectories (VPS structure)
+        for project_dir in DR_PHOTOS_DIR.iterdir():
+            if project_dir.is_dir() and not project_dir.name.startswith("DR") and not project_dir.name.startswith("."):
+                project_name = project_dir.name
+                for dr_dir in project_dir.iterdir():
+                    if dr_dir.is_dir() and dr_dir.name.startswith("DR"):
+                        # Count photos
+                        photos = list(dr_dir.glob("*.jpg"))
 
-    # Also check project subdirectories (VPS structure)
-    for project_dir in DR_PHOTOS_DIR.iterdir():
-        if project_dir.is_dir() and not project_dir.name.startswith("DR") and not project_dir.name.startswith("."):
-            project_name = project_dir.name
-            for dr_dir in project_dir.iterdir():
-                if dr_dir.is_dir() and dr_dir.name.startswith("DR"):
-                    # Count photos
-                    photos = list(dr_dir.glob("*.jpg"))
+                        # Get modification times
+                        if photos:
+                            latest_photo = max(photos, key=lambda p: p.stat().st_mtime)
+                            last_activity = datetime.fromtimestamp(latest_photo.stat().st_mtime)
+                        else:
+                            last_activity = datetime.fromtimestamp(dr_dir.stat().st_mtime)
 
-                    # Get modification times
-                    if photos:
-                        latest_photo = max(photos, key=lambda p: p.stat().st_mtime)
-                        last_activity = datetime.fromtimestamp(latest_photo.stat().st_mtime)
-                    else:
-                        last_activity = datetime.fromtimestamp(dr_dir.stat().st_mtime)
+                        drs.append({
+                            "dr_number": dr_dir.name,
+                            "project": project_name,
+                            "photo_count": len(photos),
+                            "last_activity": last_activity.isoformat(),
+                            "source": "local",
+                        })
+                        seen_drs.add(dr_dir.name)
 
+    # Add VPS DRs (if not already in local)
+    if VPS_AVAILABLE:
+        try:
+            vps_drs = await vps_photo_service.list_vps_drs()
+            for vps_dr in vps_drs:
+                if vps_dr["dr_number"] not in seen_drs:
                     drs.append({
-                        "dr_number": dr_dir.name,
-                        "project": project_name,
-                        "photo_count": len(photos),
-                        "last_activity": last_activity.isoformat(),
+                        "dr_number": vps_dr["dr_number"],
+                        "project": vps_dr.get("project", "VPS"),
+                        "photo_count": 0,  # Unknown until fetched
+                        "last_activity": datetime.now().isoformat(),
+                        "source": "vps",
                     })
+        except Exception as e:
+            logger.warning(f"Failed to list VPS DRs: {e}")
 
     # Sort by last activity (most recent first)
     drs.sort(key=lambda x: x["last_activity"], reverse=True)
@@ -646,6 +702,28 @@ async def list_sessions(
     # Fallback to file-based
     file_sessions = load_sessions_from_files(project, limit)
 
+    # Add VPS DRs as sessions (if not already in file_sessions)
+    seen_drs = {s["dr_number"] for s in file_sessions}
+    if VPS_AVAILABLE:
+        try:
+            vps_drs = await vps_photo_service.list_vps_drs()
+            for vps_dr in vps_drs:
+                if vps_dr["dr_number"] not in seen_drs:
+                    file_sessions.append({
+                        "dr_number": vps_dr["dr_number"],
+                        "project": vps_dr.get("project", "VPS"),
+                        "status": SessionStatus.COMPLETED,
+                        "current_step": 12,
+                        "started_at": datetime.now(),
+                        "last_activity": datetime.now(),
+                        "steps_completed": 0,
+                        "steps_failed": 0,
+                        "auto_advanced_steps": [],
+                    })
+                    seen_drs.add(vps_dr["dr_number"])
+        except Exception as e:
+            logger.warning(f"Failed to add VPS DRs to sessions: {e}")
+
     # Apply status filter for file-based
     if status:
         if status == "active":
@@ -668,7 +746,7 @@ async def list_sessions(
             steps_failed=s["steps_failed"],
             needs_review=bool(s.get("auto_advanced_steps")),
         )
-        for s in file_sessions
+        for s in file_sessions[:limit]
     ]
 
 
@@ -803,7 +881,7 @@ async def get_session_photos(
     project: str = Query(..., description="Project name"),
 ):
     """Get all photos for a DR session."""
-    photos = get_photos_for_dr(dr_number, project)
+    photos = await get_photos_for_dr_async(dr_number, project)
 
     if not photos:
         raise HTTPException(status_code=404, detail=f"No photos found for {dr_number}")
@@ -819,6 +897,7 @@ async def get_photo(
     """Serve a photo file.
 
     Photos are stored directly under data/dr_photos/{dr_number}/
+    Falls back to VPS fetch if not found locally.
     """
     # Try direct path first (no project subfolder)
     photo_path = DR_PHOTOS_DIR / dr_number / filename
@@ -830,6 +909,29 @@ async def get_photo(
             if alt_path.exists():
                 photo_path = alt_path
                 break
+
+    if not photo_path.exists() and VPS_AVAILABLE:
+        # Try to fetch from VPS
+        try:
+            photo_data = await vps_photo_service.fetch_vps_photo(dr_number, filename)
+            if photo_data:
+                # Check if it was cached
+                cached_path = vps_photo_service.get_cached_photo_path(dr_number, filename)
+                if cached_path and cached_path.exists():
+                    return FileResponse(
+                        cached_path,
+                        media_type="image/jpeg",
+                        filename=filename,
+                    )
+                # Return raw bytes if not cached to file
+                from fastapi.responses import Response
+                return Response(
+                    content=photo_data,
+                    media_type="image/jpeg",
+                    headers={"Content-Disposition": f"inline; filename={filename}"}
+                )
+        except Exception as e:
+            logger.error(f"VPS photo fetch failed: {e}")
 
     if not photo_path.exists():
         raise HTTPException(status_code=404, detail="Photo not found")
@@ -1429,3 +1531,116 @@ def _calc_duration(started: datetime, completed: Optional[datetime]) -> int:
     """Calculate duration in minutes."""
     end = completed or datetime.utcnow()
     return int((end - started).total_seconds() / 60)
+
+
+# ============================================================================
+# VLM EVALUATION ENDPOINTS
+# ============================================================================
+
+@router.post("/sessions/{dr_number}/evaluate")
+async def evaluate_session_photos(
+    dr_number: str,
+    project: str = Query("VPS", description="Project name"),
+):
+    """
+    Trigger VLM evaluation for all photos in a DR session.
+    
+    Uses the dr-verifier model to analyze each photo against
+    step-specific criteria.
+    """
+    if not VLM_AVAILABLE:
+        raise HTTPException(status_code=503, detail="VLM service not available")
+    
+    # Get photos for this DR
+    photos = await get_photos_for_dr_async(dr_number, project)
+    
+    if not photos:
+        raise HTTPException(status_code=404, detail=f"No photos found for {dr_number}")
+    
+    logger.info(f"Starting VLM evaluation for {dr_number} with {len(photos)} photos")
+    
+    # Run evaluation
+    try:
+        results = await vlm_service.evaluate_session(dr_number, photos)
+        
+        return {
+            "status": "completed",
+            "dr_number": dr_number,
+            "photos_evaluated": results.get("total_photos", 0),
+            "overall_score": results.get("overall_score", 0),
+            "overall_pass": results.get("overall_pass", False),
+            "critical_failures": results.get("critical_failures", []),
+            "step_results": results.get("step_results", {}),
+        }
+    except Exception as e:
+        logger.error(f"VLM evaluation failed for {dr_number}: {e}")
+        raise HTTPException(status_code=500, detail=f"Evaluation failed: {e}")
+
+
+@router.post("/photos/{dr_number}/{filename}/evaluate")
+async def evaluate_single_photo(
+    dr_number: str,
+    filename: str,
+    step_number: int = Query(0, description="Verification step number (1-11)"),
+):
+    """
+    Evaluate a single photo using the VLM.
+    
+    Returns detailed analysis including score, pass/fail, and findings.
+    """
+    if not VLM_AVAILABLE:
+        raise HTTPException(status_code=503, detail="VLM service not available")
+    
+    # Build image path
+    image_path = DR_PHOTOS_DIR / dr_number / filename
+    
+    if not image_path.exists():
+        # Try to fetch from VPS first
+        if VPS_AVAILABLE:
+            await vps_photo_service.fetch_vps_photo(dr_number, filename)
+            if not image_path.exists():
+                raise HTTPException(status_code=404, detail="Photo not found")
+        else:
+            raise HTTPException(status_code=404, detail="Photo not found")
+    
+    logger.info(f"Evaluating photo: {dr_number}/{filename} (step {step_number})")
+    
+    try:
+        result = await vlm_service.evaluate_photo(
+            image_path=str(image_path),
+            step_number=step_number,
+        )
+        
+        return {
+            "status": "completed",
+            "dr_number": dr_number,
+            "filename": filename,
+            **result
+        }
+    except Exception as e:
+        logger.error(f"Photo evaluation failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Evaluation failed: {e}")
+
+
+@router.get("/vlm/status")
+async def get_vlm_status():
+    """Check VLM service status and available models."""
+    if not VLM_AVAILABLE:
+        return {"available": False, "error": "VLM service not loaded"}
+    
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.get(f"{vlm_service.VLM_API_URL}/api/tags")
+            if response.status_code == 200:
+                data = response.json()
+                models = [m.get("name") for m in data.get("models", [])]
+                return {
+                    "available": True,
+                    "url": vlm_service.VLM_API_URL,
+                    "model": vlm_service.VLM_MODEL,
+                    "models_available": models,
+                }
+    except Exception as e:
+        return {"available": False, "error": str(e)}
+    
+    return {"available": False, "error": "Unknown error"}

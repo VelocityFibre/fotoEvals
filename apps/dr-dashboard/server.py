@@ -24,6 +24,10 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+# Load environment variables from .env file
+from dotenv import load_dotenv
+load_dotenv(project_root / ".env")
+
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, FileResponse
@@ -64,6 +68,50 @@ async def serve_dashboard():
     if index_path.exists():
         return FileResponse(index_path)
     return HTMLResponse("<h1>Dashboard not found</h1>", status_code=404)
+
+
+@app.get("/app-download", response_class=HTMLResponse)
+async def serve_download_page():
+    """Serve the APK download page."""
+    download_path = STATIC_DIR / "download.html"
+    if download_path.exists():
+        return FileResponse(download_path)
+    return HTMLResponse("<h1>Download page not found</h1>", status_code=404)
+
+
+@app.get("/apk/{filename}")
+async def serve_apk(filename: str):
+    """Serve APK files with proper MIME type."""
+    apk_path = STATIC_DIR / "apk" / filename
+    if apk_path.exists() and filename.endswith('.apk'):
+        return FileResponse(
+            apk_path,
+            media_type="application/vnd.android.package-archive",
+            filename=filename
+        )
+    return HTMLResponse("<h1>APK not found</h1>", status_code=404)
+
+
+@app.get("/api/v1/app-versions")
+async def get_app_versions():
+    """Return available app versions."""
+    import json
+    versions_path = STATIC_DIR / "apk" / "versions.json"
+    if versions_path.exists():
+        with open(versions_path) as f:
+            return json.load(f)
+    # Default fallback
+    return {
+        "versions": [
+            {
+                "version": "1.0.0",
+                "date": "2025-12-16",
+                "size": "15.2 MB",
+                "filename": "veloqa-v1.0.0.apk",
+                "latest": True
+            }
+        ]
+    }
 
 
 @app.get("/health")

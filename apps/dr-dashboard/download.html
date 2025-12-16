@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Velo QA App - Velocity Fibre</title>
+    <meta name="description" content="Download the Velo QA mobile app for fiber installation verification and quality assurance.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-gradient: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%);
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 0 4rem;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: var(--accent-gradient);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .logo svg {
+            width: 60px;
+            height: 60px;
+            fill: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--accent-gradient);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 50px rgba(0, 212, 255, 0.4);
+        }
+
+        .download-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: var(--bg-card);
+            color: var(--accent-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h2 .icon {
+            width: 24px;
+            height: 24px;
+            color: var(--accent-primary);
+        }
+
+        /* QR Code Section */
+        .qr-container {
+            text-align: center;
+        }
+
+        #qrcode {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .qr-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Installation Steps */
+        .steps {
+            list-style: none;
+        }
+
+        .steps li {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .step-number {
+            background: var(--accent-gradient);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        /* Version History */
+        .version-history {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .version-history h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .version-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .version-table th,
+        .version-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .version-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .version-table td {
+            color: var(--text-secondary);
+        }
+
+        .version-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .version-number {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .version-latest {
+            background: var(--success);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+
+        .download-link {
+            color: var(--accent-primary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Changelog */
+        .changelog-list {
+            list-style: none;
+        }
+
+        .changelog-list li {
+            color: var(--text-secondary);
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+
+        .changelog-list li::before {
+            content: "✓";
+            color: var(--success);
+            position: absolute;
+            left: 0;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        footer a {
+            color: var(--accent-primary);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .version-table th:nth-child(3),
+            .version-table td:nth-child(3) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                </svg>
+            </div>
+            <h1>Velo QA App</h1>
+            <p class="subtitle">Fiber Installation Verification & Quality Assurance</p>
+            <a href="/apk/veloqa-v1.0.0.apk" class="download-btn" id="downloadBtn">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                </svg>
+                Download APK
+            </a>
+            <div class="version-badge" id="latestVersion">v1.0.0 • Fibertime Build</div>
+        </section>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid">
+            <!-- QR Code Card -->
+            <div class="card qr-container">
+                <h2>
+                    <span class="icon">📱</span>
+                    Scan to Download
+                </h2>
+                <div id="qrcode"></div>
+                <p class="qr-label">Point your phone camera at the QR code</p>
+            </div>
+
+            <!-- Installation Steps Card -->
+            <div class="card">
+                <h2>
+                    <span class="icon">📋</span>
+                    Installation Steps
+                </h2>
+                <ol class="steps">
+                    <li>
+                        <span class="step-number">1</span>
+                        <span>Download the APK file to your Android device</span>
+                    </li>
+                    <li>
+                        <span class="step-number">2</span>
+                        <span>Open <strong>Settings → Security</strong> and enable <strong>"Install unknown apps"</strong> for your browser</span>
+                    </li>
+                    <li>
+                        <span class="step-number">3</span>
+                        <span>Open the downloaded APK and tap <strong>Install</strong></span>
+                    </li>
+                    <li>
+                        <span class="step-number">4</span>
+                        <span>Launch the app and enter your DR number to begin</span>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Version History -->
+        <section class="version-history">
+            <h2>
+                <span class="icon">📦</span>
+                Version History
+            </h2>
+            <table class="version-table" id="versionTable">
+                <thead>
+                    <tr>
+                        <th>Version</th>
+                        <th>Date</th>
+                        <th>Size</th>
+                        <th>Download</th>
+                    </tr>
+                </thead>
+                <tbody id="versionTableBody">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Changelog -->
+        <section class="version-history">
+            <h2>
+                <span class="icon">📝</span>
+                What's New in v1.0.0
+            </h2>
+            <ul class="changelog-list" id="changelogList">
+                <!-- Populated by JavaScript -->
+            </ul>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>© 2025 Velocity Fibre • <a href="/">Back to Dashboard</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Version data - this would typically come from /api/v1/app-versions
+        const versions = [
+            {
+                version: "1.0.0",
+                date: "2025-12-16",
+                size: "15.2 MB",
+                filename: "veloqa-v1.0.0.apk",
+                latest: true,
+                changelog: [
+                    "Fibertime Build Standards alignment",
+                    "11 aerial fiber installation verification steps",
+                    "Step 1: House Photo verification",
+                    "Step 2: Cable from Pole check",
+                    "Step 3: Cable Entry Outside inspection",
+                    "Housing type detection (Brick, Wood, Prefab)",
+                    "Voltage and green light status verification",
+                    "Improved photo quality validation"
+                ]
+            }
+        ];
+
+        // Generate QR Code
+        const downloadUrl = window.location.origin + '/apk/' + versions[0].filename;
+        new QRCode(document.getElementById("qrcode"), {
+            text: downloadUrl,
+            width: 150,
+            height: 150,
+            colorDark: "#0f0f23",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // Update download button
+        document.getElementById('downloadBtn').href = '/apk/' + versions[0].filename;
+        document.getElementById('latestVersion').textContent = 'v' + versions[0].version + ' • Fibertime Build';
+
+        // Populate version table
+        const tableBody = document.getElementById('versionTableBody');
+        versions.forEach(v => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    <span class="version-number">v${v.version}</span>
+                    ${v.latest ? '<span class="version-latest">Latest</span>' : ''}
+                </td>
+                <td>${v.date}</td>
+                <td>${v.size}</td>
+                <td>
+                    <a href="/apk/${v.filename}" class="download-link">
+                        Download
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                        </svg>
+                    </a>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        // Populate changelog
+        const changelogList = document.getElementById('changelogList');
+        versions[0].changelog.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            changelogList.appendChild(li);
+        });
+    </script>
+</body>
+</html>
