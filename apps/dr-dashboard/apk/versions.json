@@ -1,20 +1,31 @@
 {
     "versions": [
         {
+            "version": "1.1.0",
+            "date": "2025-12-17",
+            "size": "7.6 MB",
+            "filename": "veloqa-v1.1.0.apk",
+            "latest": true,
+            "changelog": [
+                "Apple-inspired premium design",
+                "Light/dark theme toggle",
+                "System theme detection",
+                "Refined typography & spacing",
+                "Smooth animations",
+                "Notch-safe areas"
+            ]
+        },
+        {
             "version": "1.0.0",
             "date": "2025-12-16",
             "size": "7.6 MB",
             "filename": "veloqa-v1.0.0.apk",
-            "latest": true,
+            "latest": false,
             "changelog": [
                 "Fibertime Build Standards alignment",
-                "11 aerial fiber installation verification steps",
-                "Step 1: House Photo verification",
-                "Step 2: Cable from Pole check",
-                "Step 3: Cable Entry Outside inspection",
-                "Housing type detection (Brick, Wood, Prefab)",
-                "Voltage and green light status verification",
-                "Improved photo quality validation"
+                "11 aerial fiber verification steps",
+                "Housing type detection",
+                "Offline photo queuing"
             ]
         }
     ]

@@ -4,26 +4,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Download Velo QA App - Velocity Fibre</title>
-    <meta name="description"
-        content="Download the Velo QA mobile app for fiber installation verification and quality assurance.">
+    <title>Download Velo QA - Velocity Fibre</title>
+    <meta name="description" content="Download the Velo QA mobile app for fiber installation verification.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <style>
+        /* Apple-Inspired Design System */
         :root {
-            --bg-primary: #0f0f23;
-            --bg-secondary: #1a1a2e;
-            --bg-card: #16213e;
-            --accent-primary: #00d4ff;
-            --accent-secondary: #7c3aed;
-            --accent-gradient: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%);
-            --text-primary: #ffffff;
-            --text-secondary: #a0aec0;
-            --text-muted: #64748b;
-            --success: #10b981;
-            --border-color: rgba(255, 255, 255, 0.1);
-            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --color-bg: #ffffff;
+            --color-bg-secondary: #f5f5f7;
+            --color-surface: rgba(255, 255, 255, 0.72);
+            --color-surface-elevated: #ffffff;
+            --color-text-primary: #1d1d1f;
+            --color-text-secondary: #86868b;
+            --color-accent: #007aff;
+            --color-accent-hover: #0056b3;
+            --color-success: #34c759;
+            --color-border: rgba(0, 0, 0, 0.08);
+            --color-divider: rgba(60, 60, 67, 0.12);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --transition: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --color-bg: #000000;
+            --color-bg-secondary: #1c1c1e;
+            --color-surface: rgba(28, 28, 30, 0.72);
+            --color-surface-elevated: #1c1c1e;
+            --color-text-primary: #ffffff;
+            --color-text-secondary: #98989d;
+            --color-accent: #0a84ff;
+            --color-accent-hover: #409cff;
+            --color-border: rgba(255, 255, 255, 0.1);
+            --color-divider: rgba(84, 84, 88, 0.65);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --color-bg: #000000;
+                --color-bg-secondary: #1c1c1e;
+                --color-surface: rgba(28, 28, 30, 0.72);
+                --color-surface-elevated: #1c1c1e;
+                --color-text-primary: #ffffff;
+                --color-text-secondary: #98989d;
+                --color-accent: #0a84ff;
+                --color-accent-hover: #409cff;
+                --color-border: rgba(255, 255, 255, 0.1);
+                --color-divider: rgba(84, 84, 88, 0.65);
+                --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+                --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+                --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+            }
         }
 
         * {
@@ -33,143 +73,160 @@
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text-primary);
             min-height: 100vh;
-            line-height: 1.6;
+            line-height: 1.47;
+            letter-spacing: -0.022em;
+            -webkit-font-smoothing: antialiased;
+            transition: background var(--transition), color var(--transition);
         }
 
         .container {
-            max-width: 1000px;
+            max-width: 680px;
             margin: 0 auto;
-            padding: 2rem 1.5rem;
+            padding: 48px 24px;
         }
 
-        /* Hero Section */
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--color-surface-elevated);
+            color: var(--color-text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: transform var(--transition), background var(--transition);
+            z-index: 100;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        /* Hero */
         .hero {
             text-align: center;
-            padding: 3rem 0 4rem;
+            padding: 48px 0 64px;
         }
 
         .logo {
-            width: 100px;
-            height: 100px;
-            background: var(--accent-gradient);
-            border-radius: 24px;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--color-accent), #5856d6);
+            border-radius: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 1.5rem;
-            box-shadow: var(--shadow-xl);
-        }
-
-        .logo svg {
-            width: 60px;
-            height: 60px;
-            fill: white;
+            margin: 0 auto 24px;
+            box-shadow: var(--shadow-lg);
+            font-size: 40px;
         }
 
         h1 {
-            font-size: 2.5rem;
+            font-size: 40px;
             font-weight: 700;
-            margin-bottom: 0.5rem;
-            background: var(--accent-gradient);
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--color-accent), #5856d6);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
 
         .subtitle {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            margin-bottom: 2rem;
+            color: var(--color-text-secondary);
+            font-size: 17px;
+            margin-bottom: 32px;
         }
 
         .download-btn {
             display: inline-flex;
             align-items: center;
-            gap: 0.75rem;
-            background: var(--accent-gradient);
-            color: white;
-            padding: 1rem 2.5rem;
-            border-radius: 12px;
+            gap: 10px;
+            background: var(--color-accent);
+            color: #ffffff;
+            padding: 16px 32px;
+            border-radius: var(--radius-md);
             text-decoration: none;
             font-weight: 600;
-            font-size: 1.1rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.3);
+            font-size: 17px;
+            transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+            box-shadow: var(--shadow-md);
         }
 
         .download-btn:hover {
+            background: var(--color-accent-hover);
             transform: translateY(-2px);
-            box-shadow: 0 15px 50px rgba(0, 212, 255, 0.4);
-        }
-
-        .download-btn svg {
-            width: 24px;
-            height: 24px;
+            box-shadow: var(--shadow-lg);
         }
 
         .version-badge {
             display: inline-block;
-            background: var(--bg-card);
-            color: var(--accent-primary);
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            margin-top: 1rem;
-            border: 1px solid var(--border-color);
+            background: var(--color-bg-secondary);
+            color: var(--color-text-secondary);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 16px;
+            border: 1px solid var(--color-border);
         }
 
-        /* Cards Grid */
+        /* Cards */
         .cards-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 3rem;
+            gap: 20px;
+            margin-bottom: 32px;
         }
 
         .card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 2rem;
-            border: 1px solid var(--border-color);
+            background: var(--color-surface-elevated);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-sm);
         }
 
         .card h2 {
-            font-size: 1.25rem;
-            margin-bottom: 1rem;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 16px;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 8px;
         }
 
-        .card h2 .icon {
-            width: 24px;
-            height: 24px;
-            color: var(--accent-primary);
-        }
-
-        /* QR Code Section */
+        /* QR Code */
         .qr-container {
             text-align: center;
         }
 
         #qrcode {
-            background: white;
-            padding: 1rem;
-            border-radius: 12px;
+            background: #ffffff;
+            padding: 16px;
+            border-radius: var(--radius-md);
             display: inline-block;
-            margin-bottom: 1rem;
+            margin-bottom: 12px;
         }
 
         .qr-label {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            font-size: 13px;
         }
 
-        /* Installation Steps */
+        /* Steps */
         .steps {
             list-style: none;
         }
@@ -177,40 +234,43 @@
         .steps li {
             display: flex;
             align-items: flex-start;
-            gap: 1rem;
-            margin-bottom: 1rem;
-            color: var(--text-secondary);
+            gap: 12px;
+            margin-bottom: 16px;
+            color: var(--color-text-secondary);
+            font-size: 15px;
+            line-height: 1.5;
         }
 
         .step-number {
-            background: var(--accent-gradient);
+            background: linear-gradient(135deg, var(--color-accent), #5856d6);
             color: white;
-            width: 28px;
-            height: 28px;
+            width: 26px;
+            height: 26px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
+            font-size: 13px;
             font-weight: 600;
             flex-shrink: 0;
         }
 
         /* Version History */
         .version-history {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 2rem;
-            border: 1px solid var(--border-color);
-            margin-bottom: 2rem;
+            background: var(--color-surface-elevated);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            border: 1px solid var(--color-border);
+            margin-bottom: 24px;
         }
 
         .version-history h2 {
-            font-size: 1.25rem;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 20px;
         }
 
         .version-table {
@@ -220,21 +280,20 @@
 
         .version-table th,
         .version-table td {
-            padding: 1rem;
+            padding: 14px 12px;
             text-align: left;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--color-divider);
+            font-size: 15px;
         }
 
         .version-table th {
-            color: var(--text-muted);
+            color: var(--color-text-secondary);
             font-weight: 500;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            font-size: 13px;
         }
 
         .version-table td {
-            color: var(--text-secondary);
+            color: var(--color-text-secondary);
         }
 
         .version-table tr:last-child td {
@@ -242,25 +301,24 @@
         }
 
         .version-number {
-            color: var(--accent-primary);
+            color: var(--color-accent);
             font-weight: 600;
         }
 
         .version-latest {
-            background: var(--success);
+            background: var(--color-success);
             color: white;
-            padding: 0.2rem 0.5rem;
+            padding: 3px 8px;
             border-radius: 4px;
-            font-size: 0.75rem;
-            margin-left: 0.5rem;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
         }
 
         .download-link {
-            color: var(--accent-primary);
+            color: var(--color-accent);
             text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
+            font-weight: 500;
         }
 
         .download-link:hover {
@@ -273,37 +331,43 @@
         }
 
         .changelog-list li {
-            color: var(--text-secondary);
-            padding-left: 1.5rem;
+            color: var(--color-text-secondary);
+            padding: 8px 0;
+            padding-left: 24px;
             position: relative;
-            margin-bottom: 0.5rem;
+            font-size: 15px;
+            border-bottom: 1px solid var(--color-divider);
+        }
+
+        .changelog-list li:last-child {
+            border-bottom: none;
         }
 
         .changelog-list li::before {
             content: "✓";
-            color: var(--success);
+            color: var(--color-success);
             position: absolute;
             left: 0;
+            font-weight: 600;
         }
 
         /* Footer */
         footer {
             text-align: center;
-            padding: 2rem 0;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            border-top: 1px solid var(--border-color);
+            padding: 32px 0;
+            color: var(--color-text-secondary);
+            font-size: 13px;
+            border-top: 1px solid var(--color-divider);
         }
 
         footer a {
-            color: var(--accent-primary);
+            color: var(--color-accent);
             text-decoration: none;
         }
 
-        /* Responsive */
         @media (max-width: 640px) {
             h1 {
-                font-size: 2rem;
+                font-size: 32px;
             }
 
             .cards-grid {
@@ -319,72 +383,43 @@
 </head>
 
 <body>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+
     <div class="container">
-        <!-- Hero Section -->
         <section class="hero">
-            <div class="logo">
-                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
-                </svg>
-            </div>
-            <h1>Velo QA App</h1>
-            <p class="subtitle">Fiber Installation Verification & Quality Assurance</p>
-            <a href="/apk/veloqa-v1.0.0.apk" class="download-btn" id="downloadBtn">
-                <svg viewBox="0 0 24 24" fill="currentColor">
+            <div class="logo">📸</div>
+            <h1>Velo QA</h1>
+            <p class="subtitle">Fiber Installation Verification</p>
+            <a href="/apk/veloqa-v1.1.0.apk" class="download-btn" id="downloadBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
                 </svg>
-                Download APK
+                Download for Android
             </a>
-            <div class="version-badge" id="latestVersion">v1.0.0 • Fibertime Build</div>
+            <div class="version-badge" id="latestVersion">v1.1.0 • Premium Design</div>
         </section>
 
-        <!-- Cards Grid -->
         <div class="cards-grid">
-            <!-- QR Code Card -->
             <div class="card qr-container">
-                <h2>
-                    <span class="icon">📱</span>
-                    Scan to Download
-                </h2>
+                <h2>📱 Scan to Download</h2>
                 <div id="qrcode"></div>
-                <p class="qr-label">Point your phone camera at the QR code</p>
+                <p class="qr-label">Point your camera at the QR code</p>
             </div>
 
-            <!-- Installation Steps Card -->
             <div class="card">
-                <h2>
-                    <span class="icon">📋</span>
-                    Installation Steps
-                </h2>
+                <h2>📋 Installation</h2>
                 <ol class="steps">
-                    <li>
-                        <span class="step-number">1</span>
-                        <span>Download the APK file to your Android device</span>
-                    </li>
-                    <li>
-                        <span class="step-number">2</span>
-                        <span>Open <strong>Settings → Security</strong> and enable <strong>"Install unknown
-                                apps"</strong> for your browser</span>
-                    </li>
-                    <li>
-                        <span class="step-number">3</span>
-                        <span>Open the downloaded APK and tap <strong>Install</strong></span>
-                    </li>
-                    <li>
-                        <span class="step-number">4</span>
-                        <span>Launch the app and enter your DR number to begin</span>
-                    </li>
+                    <li><span class="step-number">1</span><span>Download the APK file</span></li>
+                    <li><span class="step-number">2</span><span>Open Settings → Security → Enable "Unknown
+                            sources"</span></li>
+                    <li><span class="step-number">3</span><span>Open the APK and tap Install</span></li>
+                    <li><span class="step-number">4</span><span>Launch and enter your DR number</span></li>
                 </ol>
             </div>
         </div>
 
-        <!-- Version History -->
         <section class="version-history">
-            <h2>
-                <span class="icon">📦</span>
-                Version History
-            </h2>
+            <h2>📦 Version History</h2>
             <table class="version-table" id="versionTable">
                 <thead>
                     <tr>
@@ -394,95 +429,91 @@
                         <th>Download</th>
                     </tr>
                 </thead>
-                <tbody id="versionTableBody">
-                    <!-- Populated by JavaScript -->
-                </tbody>
+                <tbody id="versionTableBody"></tbody>
             </table>
         </section>
 
-        <!-- Changelog -->
         <section class="version-history">
-            <h2>
-                <span class="icon">📝</span>
-                What's New in v1.0.0
-            </h2>
-            <ul class="changelog-list" id="changelogList">
-                <!-- Populated by JavaScript -->
-            </ul>
+            <h2>📝 What's New</h2>
+            <ul class="changelog-list" id="changelogList"></ul>
         </section>
 
-        <!-- Footer -->
         <footer>
             <p>© 2025 Velocity Fibre • <a href="/">Back to Dashboard</a></p>
         </footer>
     </div>
 
     <script>
-        // Version data - this would typically come from /api/v1/app-versions
-        const versions = [
-            {
-                version: "1.0.0",
-                date: "2025-12-16",
-                size: "7.6 MB",
-                filename: "veloqa-v1.0.0.apk",
-                latest: true,
-                changelog: [
-                    "Fibertime Build Standards alignment",
-                    "11 aerial fiber installation verification steps",
-                    "Step 1: House Photo verification",
-                    "Step 2: Cable from Pole check",
-                    "Step 3: Cable Entry Outside inspection",
-                    "Housing type detection (Brick, Wood, Prefab)",
-                    "Voltage and green light status verification",
-                    "Improved photo quality validation"
-                ]
-            }
-        ];
+        // Theme
+        function getTheme() {
+            const saved = localStorage.getItem('theme');
+            if (saved) return saved;
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
 
-        // Generate QR Code
-        const downloadUrl = window.location.origin + '/apk/' + versions[0].filename;
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            document.querySelector('.theme-toggle').textContent = theme === 'light' ? '🌙' : '☀️';
+        }
+
+        function toggleTheme() {
+            setTheme(getTheme() === 'light' ? 'dark' : 'light');
+        }
+
+        setTheme(getTheme());
+
+        // Version data
+        const versions = [{
+            version: "1.1.0",
+            date: "2025-12-17",
+            size: "7.6 MB",
+            filename: "veloqa-v1.1.0.apk",
+            latest: true,
+            changelog: [
+                "Apple-inspired premium design",
+                "Light & dark theme toggle",
+                "System theme detection",
+                "Refined typography & spacing",
+                "Smooth animations",
+                "Notch-safe areas"
+            ]
+        }, {
+            version: "1.0.0",
+            date: "2025-12-16",
+            size: "7.6 MB",
+            filename: "veloqa-v1.0.0.apk",
+            latest: false,
+            changelog: [
+                "Fibertime 11-step verification",
+                "Housing type detection",
+                "Offline photo queuing",
+                "GPS coordinate capture"
+            ]
+        }];
+
+        // QR Code
         new QRCode(document.getElementById("qrcode"), {
-            text: downloadUrl,
-            width: 150,
-            height: 150,
-            colorDark: "#0f0f23",
-            colorLight: "#ffffff",
+            text: window.location.origin + '/apk/' + versions[0].filename,
+            width: 140, height: 140,
+            colorDark: "#1d1d1f", colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.H
         });
 
-        // Update download button
-        document.getElementById('downloadBtn').href = '/apk/' + versions[0].filename;
-        document.getElementById('latestVersion').textContent = 'v' + versions[0].version + ' • Fibertime Build';
-
-        // Populate version table
+        // Version table
         const tableBody = document.getElementById('versionTableBody');
         versions.forEach(v => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td>
-                    <span class="version-number">v${v.version}</span>
-                    ${v.latest ? '<span class="version-latest">Latest</span>' : ''}
-                </td>
-                <td>${v.date}</td>
-                <td>${v.size}</td>
-                <td>
-                    <a href="/apk/${v.filename}" class="download-link">
-                        Download
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
-                        </svg>
-                    </a>
-                </td>
-            `;
-            tableBody.appendChild(row);
+            tableBody.innerHTML += `<tr>
+                <td><span class="version-number">v${v.version}</span>${v.latest ? '<span class="version-latest">Latest</span>' : ''}</td>
+                <td>${v.date}</td><td>${v.size}</td>
+                <td><a href="/apk/${v.filename}" class="download-link">Download</a></td>
+            </tr>`;
         });
 
-        // Populate changelog
+        // Changelog
         const changelogList = document.getElementById('changelogList');
         versions[0].changelog.forEach(item => {
-            const li = document.createElement('li');
-            li.textContent = item;
-            changelogList.appendChild(li);
+            changelogList.innerHTML += `<li>${item}</li>`;
         });
     </script>
 </body>
